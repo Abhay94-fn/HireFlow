@@ -1,0 +1,9 @@
+django>=5.0
+djangorestframework
+django-cors-headers
+PyMySQL
+cryptography
+google-adk
+google-genai
+pydantic
+python-dotenv

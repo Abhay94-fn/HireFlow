@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HireFlow AI — Multi-Agent Placement &amp; Resume Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600/20 border border-indigo-500/40 text-indigo-400 font-bold text-lg">
+            HF
+          </span>
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-white">HireFlow AI</h1>
+            <p class="text-sm text-slate-400">Multi-Agent Placement &amp; Resume Analyzer powered by Google ADK</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button
+          id="autofillBtn"
+          type="button"
+          class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-slate-200 transition cursor-pointer"
+        >
+          Autofill Sample
+        </button>
+        <button
+          id="refreshHistoryBtn"
+          type="button"
+          class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-slate-200 transition cursor-pointer"
+        >
+          Refresh History
+        </button>
+      </div>
+    </header>
+
+    <!-- Error / Status Alert -->
+    <div id="alertBox" class="hidden mt-6 rounded-xl border p-4 text-sm"></div>
+
+    <!-- Main Grid -->
+    <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Left Column: Form + History -->
+      <div class="lg:col-span-5 space-y-6">
+        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <h2 class="text-lg font-semibold text-white mb-4">Analyze Resume vs. Job Description</h2>
+          <form id="analyzeForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="full_name" class="block text-xs font-medium text-slate-400 mb-1">Full Name</label>
+                <input
+                  id="full_name"
+                  name="full_name"
+                  type="text"
+                  required
+                  placeholder="Aarav Sharma"
+                  class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="email" class="block text-xs font-medium text-slate-400 mb-1">Email</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="aarav@example.com"
+                  class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="target_role" class="block text-xs font-medium text-slate-400 mb-1">Target Role</label>
+              <input
+                id="target_role"
+                name="target_role"
+                type="text"
+                required
+                placeholder="Backend & AI Engineer"
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="company_name" class="block text-xs font-medium text-slate-400 mb-1">Company Name</label>
+                <input
+                  id="company_name"
+                  name="company_name"
+                  type="text"
+                  required
+                  placeholder="Acme Cloud AI"
+                  class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="role_title" class="block text-xs font-medium text-slate-400 mb-1">Job Role Title</label>
+                <input
+                  id="role_title"
+                  name="role_title"
+                  type="text"
+                  required
+                  placeholder="Python / Django AI Developer"
+                  class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="resume_text" class="block text-xs font-medium text-slate-400 mb-1">Resume Text</label>
+              <textarea
+                id="resume_text"
+                name="resume_text"
+                rows="5"
+                required
+                placeholder="Paste your resume summary, skills, projects, and experience..."
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              ></textarea>
+            </div>
+
+            <div>
+              <label for="job_description" class="block text-xs font-medium text-slate-400 mb-1">Job Description</label>
+              <textarea
+                id="job_description"
+                name="job_description"
+                rows="5"
+                required
+                placeholder="Paste the target job description..."
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              ></textarea>
+            </div>
+
+            <button
+              id="submitBtn"
+              type="submit"
+              class="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition cursor-pointer"
+            >
+              <svg id="submitSpinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+              </svg>
+              <span id="submitBtnText">Run Multi-Agent Analysis</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- History Switcher -->
+        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-white">Analysis History</h2>
+            <span id="historyCount" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+          </div>
+          <div id="historyList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+            <p class="text-sm text-slate-500">No analyses yet. Submit the form above to start.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Analysis Results & 5-Day Checklist -->
+      <div class="lg:col-span-7 space-y-6">
+        <div id="emptyState" class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-12 text-center">
+          <h3 class="text-lg font-semibold text-slate-200">Ready to Analyze</h3>
+          <p class="text-sm text-slate-400 mt-2 max-w-md mx-auto">
+            Click <span class="text-indigo-400 font-medium">Autofill Sample</span> or paste your resume and job description to run the Google ADK Gap Analyzer &amp; 5-Day Interview Prep pipeline.
+          </p>
+        </div>
+
+        <div id="resultsPanel" class="hidden space-y-6">
+          <!-- Summary & ATS Score -->
+          <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+              <div>
+                <h2 id="resRoleHeader" class="text-xl font-bold text-white"></h2>
+                <p id="resCandidateMeta" class="text-sm text-slate-400"></p>
+              </div>
+              <span id="resStatusBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                ANALYZED
+              </span>
+            </div>
+
+            <div class="mt-4">
+              <div class="flex items-center justify-between text-sm mb-2">
+                <span class="font-medium text-slate-300">ATS Match Score</span>
+                <span id="atsScoreValue" class="font-bold text-lg text-white">0%</span>
+              </div>
+              <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                <div id="atsScoreBar" class="h-full rounded-full transition-all duration-500 bg-indigo-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Skill Badges -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-3">Matched Skills</h3>
+                <div id="matchedSkillsList" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-3">Missing / Gap Skills</h3>
+                <div id="missingSkillsList" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+
+            <!-- Resume Improvement Tips -->
+            <div class="mt-6 bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-3">Resume Improvement Tips</h3>
+              <ul id="tipsList" class="space-y-2 text-sm text-slate-300 list-disc list-inside"></ul>
+            </div>
+          </section>
+
+          <!-- 5-Day Interview Prep Checklist -->
+          <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-lg font-semibold text-white">5-Day Interview Prep Roadmap</h2>
+                <p class="text-xs text-slate-400">Check off milestones as you practice and expand model answers.</p>
+              </div>
+              <span id="prepProgressBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                0 / 5 Completed
+              </span>
+            </div>
+
+            <div id="milestonesList" class="space-y-3"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_DATA = {
+      full_name: "Aarav Sharma",
+      email: "aarav.sharma@example.com",
+      target_role: "Backend & AI Engineer",
+      company_name: "VertexScale Labs",
+      role_title: "Backend Python & Agentic AI Engineer",
+      resume_text:
+        "B.Tech CS graduate with hands-on experience in Python, Django, DRF, MySQL, SQL, REST API, Git, and OOPs. Built an e-commerce backend with Django REST Framework and MySQL, implementing JWT authentication and query optimization. Familiar with DSA, HTML, CSS, and basic JavaScript.",
+      job_description:
+        "We are hiring a Backend Python & Agentic AI Engineer. Required skills: Python, Django, DRF, MySQL, REST API, Docker, LLMs, RAG, Google ADK, System Design, and DSA. You will design scalable APIs, build multi-agent LLM workflows using Google ADK, and deploy containerized services."
+    };
+
+    const form = document.getElementById("analyzeForm");
+    const autofillBtn = document.getElementById("autofillBtn");
+    const refreshHistoryBtn = document.getElementById("refreshHistoryBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const submitSpinner = document.getElementById("submitSpinner");
+    const submitBtnText = document.getElementById("submitBtnText");
+    const alertBox = document.getElementById("alertBox");
+    const emptyState = document.getElementById("emptyState");
+    const resultsPanel = document.getElementById("resultsPanel");
+    const historyList = document.getElementById("historyList");
+    const historyCount = document.getElementById("historyCount");
+
+    let activeApplicationId = null;
+
+    function showAlert(message, type = "error") {
+      alertBox.classList.remove("hidden", "bg-rose-950/70", "border-rose-700", "text-rose-200", "bg-emerald-950/70", "border-emerald-700", "text-emerald-200");
+      if (type === "success") {
+        alertBox.classList.add("bg-emerald-950/70", "border-emerald-700", "text-emerald-200");
+      } else {
+        alertBox.classList.add("bg-rose-950/70", "border-rose-700", "text-rose-200");
+      }
+      alertBox.textContent = message;
+    }
+
+    function hideAlert() {
+      alertBox.classList.add("hidden");
+    }
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      if (isLoading) {
+        submitSpinner.classList.remove("hidden");
+        submitBtnText.textContent = "Running ADK Multi-Agent Pipeline...";
+      } else {
+        submitSpinner.classList.add("hidden");
+        submitBtnText.textContent = "Run Multi-Agent Analysis";
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    function renderSkillBadges(containerId, skills, variant) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      if (!skills || skills.length === 0) {
+        container.innerHTML = '<span class="text-xs text-slate-500">None detected</span>';
+        return;
+      }
+      const cls =
+        variant === "matched"
+          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+          : "bg-amber-500/15 text-amber-300 border-amber-500/30";
+      skills.forEach((skill) => {
+        const span = document.createElement("span");
+        span.className = `px-2.5 py-1 rounded-md text-xs font-medium border ${cls}`;
+        span.textContent = skill;
+        container.appendChild(span);
+      });
+    }
+
+    function renderApplication(app) {
+      activeApplicationId = app.id;
+      emptyState.classList.add("hidden");
+      resultsPanel.classList.remove("hidden");
+
+      document.getElementById("resRoleHeader").textContent = `${app.company_name} — ${app.role_title}`;
+      document.getElementById("resCandidateMeta").textContent = `${app.candidate.full_name} (${app.candidate.email}) • Target: ${app.candidate.target_role}`;
+      document.getElementById("resStatusBadge").textContent = app.status || "ANALYZED";
+
+      const score = Number(app.ats_match_score || 0);
+      document.getElementById("atsScoreValue").textContent = `${score}%`;
+      const bar = document.getElementById("atsScoreBar");
+      bar.style.width = `${Math.max(0, Math.min(100, score))}%`;
+      bar.classList.remove("bg-rose-500", "bg-amber-500", "bg-emerald-500", "bg-indigo-500");
+      if (score >= 75) bar.classList.add("bg-emerald-500");
+      else if (score >= 50) bar.classList.add("bg-amber-500");
+      else bar.classList.add("bg-rose-500");
+
+      renderSkillBadges("matchedSkillsList", app.matched_skills, "matched");
+      renderSkillBadges("missingSkillsList", app.missing_skills, "missing");
+
+      const tipsList = document.getElementById("tipsList");
+      tipsList.innerHTML = "";
+      (app.resume_improvement_tips || []).forEach((tip) => {
+        const li = document.createElement("li");
+        li.textContent = tip;
+        tipsList.appendChild(li);
+      });
+
+      renderMilestones(app.milestones || [], app.completed_milestones_count, app.total_milestones_count);
+      highlightActiveHistoryItem();
+    }
+
+    function updateProgressBadge(completed, total) {
+      document.getElementById("prepProgressBadge").textContent = `${completed} / ${total} Completed`;
+    }
+
+    function renderMilestones(milestones, completedCount, totalCount) {
+      const container = document.getElementById("milestonesList");
+      container.innerHTML = "";
+      updateProgressBadge(completedCount ?? 0, totalCount ?? milestones.length);
+
+      milestones.forEach((m) => {
+        const card = document.createElement("div");
+        card.className = `rounded-xl border p-4 transition ${
+          m.is_completed ? "bg-emerald-950/20 border-emerald-800/60" : "bg-slate-950/70 border-slate-800"
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <label class="flex items-start gap-3 cursor-pointer flex-1">
+              <input
+                type="checkbox"
+                data-milestone-id="${m.id}"
+                class="milestone-checkbox mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                ${m.is_completed ? "checked" : ""}
+              />
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Day ${m.day_number}</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(m.skill_tag)}</span>
+                </div>
+                <h4 class="text-sm font-semibold mt-1 ${m.is_completed ? "line-through text-slate-400" : "text-white"}">
+                  ${escapeHtml(m.topic)}
+                </h4>
+              </div>
+            </label>
+            <button
+              type="button"
+              class="toggle-answer-btn text-xs font-medium text-indigo-400 hover:text-indigo-300 shrink-0 cursor-pointer"
+              data-target="answer-${m.id}"
+            >
+              Show Answer
+            </button>
+          </div>
+          <p class="mt-3 text-sm text-slate-300 pl-7">
+            <span class="font-semibold text-slate-200">Q:</span> ${escapeHtml(m.interview_question)}
+          </p>
+          <div id="answer-${m.id}" class="hidden mt-3 ml-7 p-3 rounded-lg bg-slate-900 border border-slate-800 text-sm text-slate-300 whitespace-pre-line">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">Model Answer</span>
+            ${escapeHtml(m.model_answer)}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll(".toggle-answer-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(btn.dataset.target);
+          const isHidden = target.classList.contains("hidden");
+          target.classList.toggle("hidden");
+          btn.textContent = isHidden ? "Hide Answer" : "Show Answer";
+        });
+      });
+
+      container.querySelectorAll(".milestone-checkbox").forEach((checkbox) => {
+        checkbox.addEventListener("change", async (e) => {
+          const id = e.target.dataset.milestoneId;
+          try {
+            const resp = await fetch(`/api/milestones/${id}/toggle/`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" }
+            });
+            if (!resp.ok) throw new Error("Failed to update milestone.");
+            const data = await resp.json();
+            updateProgressBadge(data.completed_milestones_count, data.total_milestones_count);
+            await loadApplicationDetail(activeApplicationId, false);
+            await loadHistory();
+          } catch (err) {
+            showAlert(err.message || "Could not toggle milestone.");
+          }
+        });
+      });
+    }
+
+    function highlightActiveHistoryItem() {
+      historyList.querySelectorAll("[data-app-id]").forEach((el) => {
+        const isCurrent = Number(el.dataset.appId) === Number(activeApplicationId);
+        el.classList.toggle("border-indigo-500", isCurrent);
+        el.classList.toggle("bg-indigo-950/30", isCurrent);
+        el.classList.toggle("border-slate-800", !isCurrent);
+      });
+    }
+
+    async function loadHistory() {
+      try {
+        const resp = await fetch("/api/applications/");
+        if (!resp.ok) throw new Error("Failed to load history.");
+        const apps = await resp.json();
+        historyCount.textContent = apps.length;
+
+        if (apps.length === 0) {
+          historyList.innerHTML = '<p class="text-sm text-slate-500">No analyses yet. Submit the form above to start.</p>';
+          return;
+        }
+
+        historyList.innerHTML = "";
+        apps.forEach((app) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.dataset.appId = app.id;
+          item.className = "w-full text-left rounded-xl border border-slate-800 bg-slate-950/60 hover:bg-slate-800/70 p-3 transition cursor-pointer";
+          item.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm text-white truncate">${escapeHtml(app.company_name)} — ${escapeHtml(app.role_title)}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 shrink-0">${app.ats_match_score}%</span>
+            </div>
+            <div class="flex items-center justify-between mt-1 text-xs text-slate-400">
+              <span class="truncate">${escapeHtml(app.candidate_name)}</span>
+              <span>${app.completed_milestones_count}/${app.total_milestones_count} prep</span>
+            </div>
+          `;
+          item.addEventListener("click", () => loadApplicationDetail(app.id));
+          historyList.appendChild(item);
+        });
+        highlightActiveHistoryItem();
+      } catch (err) {
+        showAlert(err.message || "Error loading history.");
+      }
+    }
+
+    async function loadApplicationDetail(id, showErrors = true) {
+      try {
+        const resp = await fetch(`/api/applications/${id}/`);
+        if (!resp.ok) throw new Error("Failed to load analysis details.");
+        const data = await resp.json();
+        renderApplication(data);
+      } catch (err) {
+        if (showErrors) showAlert(err.message);
+      }
+    }
+
+    autofillBtn.addEventListener("click", () => {
+      Object.entries(SAMPLE_DATA).forEach(([key, val]) => {
+        const el = document.getElementById(key);
+        if (el) el.value = val;
+      });
+      hideAlert();
+    });
+
+    refreshHistoryBtn.addEventListener("click", loadHistory);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAlert();
+      setLoading(true);
+
+      const payload = {
+        full_name: document.getElementById("full_name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        target_role: document.getElementById("target_role").value.trim(),
+        company_name: document.getElementById("company_name").value.trim(),
+        role_title: document.getElementById("role_title").value.trim(),
+        resume_text: document.getElementById("resume_text").value.trim(),
+        job_description: document.getElementById("job_description").value.trim()
+      };
+
+      try {
+        const resp = await fetch("/api/analyze/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data.error || "Analysis failed.");
+        }
+        renderApplication(data);
+        await loadHistory();
+        showAlert("Analysis complete! 5-day interview roadmap generated.", "success");
+      } catch (err) {
+        showAlert(err.message || "An unexpected error occurred.");
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Initial load
+    loadHistory();
+  </script>
+</body>
+</html>
